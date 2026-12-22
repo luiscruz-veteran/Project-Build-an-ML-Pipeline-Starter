@@ -13,6 +13,13 @@ logger = logging.getLogger()
 
 # DO NOT MODIFY
 def go(args):
+    """Fetch raw data artifact from W&B, filter prices, parse dates, and log cleaned data.
+
+    Args:
+        args (argparse.Namespace): Parsed CLI arguments containing `input_artifact`,
+            `output_artifact`, `output_type`, `output_description`, `min_price`,
+            and `max_price`.
+    """
 
     run = wandb.init(job_type="basic_cleaning")
     run.config.update(args)
@@ -20,8 +27,9 @@ def go(args):
     # Download input artifact. This will also log that this script is using this
     
     run = wandb.init(project="nyc_airbnb", group="cleaning", save_code=True)
-    artifact_local_path = run.use_artifact(args.input_artifact).file()
-    df = pd.read_csv(artifact_local_path)
+    artifact = run.use_artifact(args.input_artifact)
+    local_dir = artifact.download(root="temp_raw_data")
+    df = pd.read_csv(f"{local_dir}/sample1.csv")
     # Drop outliers
     min_price = args.min_price
     max_price = args.max_price
@@ -57,43 +65,43 @@ if __name__ == "__main__":
   
     parser.add_argument(
         "--input_artifact", 
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = str,
+        help = "Initial artifact to be cleaned",
         required = True
     )
 
     parser.add_argument(
         "--output_artifact", 
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = str,
+        help = "Output artifact for cleaned data",
         required = True
     )
 
     parser.add_argument(
         "--output_type", 
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = str,
+        help = "Type of the output dataset",
         required = True
     )
 
     parser.add_argument(
         "--output_description", 
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = str,
+        help = "Description of the output dataset",
         required = True
     )
 
     parser.add_argument(
         "--min_price", 
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = float,
+        help = "Minimum house price to be considered",
         required = True
     )
 
     parser.add_argument(
         "--max_price",
-        type = ## INSERT TYPE HERE: str, float or int,
-        help = ## INSERT DESCRIPTION HERE,
+        type = float,
+        help = "Maximum house price to be considered",
         required = True
     )
 

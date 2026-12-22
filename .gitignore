@@ -145,3 +145,8 @@ mlruns/
 outputs/
 random_forest_dir/
 multirun/
+
+# Runtime-generated pipeline artifacts
+rf_config.json
+temp_*/
+**/temp_*/

@@ -7,6 +7,7 @@ import logging
 import pandas as pd
 import wandb
 import tempfile
+import os
 from sklearn.model_selection import train_test_split
 from wandb_utils.log_artifact import log_artifact
 
@@ -22,9 +23,9 @@ def go(args):
     # Download input artifact. This will also note that this script is using this
     # particular version of the artifact
     logger.info(f"Fetching artifact {args.input}")
-    artifact_local_path = run.use_artifact(args.input).file()
-
-    df = pd.read_csv(artifact_local_path)
+    artifact = run.use_artifact(args.input)
+    local_dir = artifact.download(root="temp_split_data")
+    df = pd.read_csv(f"{local_dir}/clean_sample.csv")
 
     logger.info("Splitting trainval and test")
     trainval, test = train_test_split(
@@ -35,17 +36,16 @@ def go(args):
     )
 
     # Save to output files
-    for df, k in zip([trainval, test], ['trainval', 'test']):
-        logger.info(f"Uploading {k}_data.csv dataset")
-        with tempfile.NamedTemporaryFile("w") as fp:
-
-            df.to_csv(fp.name, index=False)
-
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        for df, k in zip([trainval, test], ["trainval", "test"]):
+            logger.info(f"Uploading {k}_data.csv dataset")
+            out_path = os.path.join(tmp_dir, f"{k}_data.csv")
+            df.to_csv(out_path, index=False)
             log_artifact(
                 f"{k}_data.csv",
                 f"{k}_data",
                 f"{k} split of dataset",
-                fp.name,
+                out_path,
                 run,
             )
 
