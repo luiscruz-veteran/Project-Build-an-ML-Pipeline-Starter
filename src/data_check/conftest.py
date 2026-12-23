@@ -1,6 +1,7 @@
 import pytest
 import pandas as pd
 import wandb
+import glob
 
 
 def pytest_addoption(parser):
@@ -29,7 +30,10 @@ def ref_data(request):
     run = wandb.init(job_type="data_tests", resume=True)
     artifact = run.use_artifact(request.config.option.ref)
     local_dir = artifact.download(root="temp_ref_data")
-    df = pd.read_csv(f"{local_dir}/sample1.csv")
+    csv_files = glob.glob(f"{local_dir}/*.csv")
+    if not csv_files:
+        raise FileNotFoundError(f"No CSV file found in {local_dir}")
+    df = pd.read_csv(csv_files[0])
     return df
 
 
