@@ -26,8 +26,6 @@ def go(args):
     run.config.update(args)
 
     # Download input artifact. This will also log that this script is using this
-    
-    run = wandb.init(project="nyc_airbnb", group="cleaning", save_code=True)
     artifact = run.use_artifact(args.input_artifact)
     local_dir = artifact.download(root="temp_raw_data")
     csv_files = glob.glob(f"{local_dir}/*.csv")
