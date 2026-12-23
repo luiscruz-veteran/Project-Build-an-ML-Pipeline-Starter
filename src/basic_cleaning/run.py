@@ -6,6 +6,7 @@ import argparse
 import logging
 import wandb
 import pandas as pd
+import glob
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)-15s %(message)s")
@@ -29,7 +30,10 @@ def go(args):
     run = wandb.init(project="nyc_airbnb", group="cleaning", save_code=True)
     artifact = run.use_artifact(args.input_artifact)
     local_dir = artifact.download(root="temp_raw_data")
-    df = pd.read_csv(f"{local_dir}/sample1.csv")
+    csv_files = glob.glob(f"{local_dir}/*.csv")
+    if not csv_files:
+        raise FileNotFoundError(f"No CSV file found in {local_dir}")
+    df = pd.read_csv(csv_files[0])
     # Drop outliers
     min_price = args.min_price
     max_price = args.max_price
@@ -42,7 +46,8 @@ def go(args):
     # Only implement this step when reaching Step 6: Pipeline Release and Updates
     # in the project.
     # Add longitude and latitude filter to allow test_proper_boundaries to pass
-    # ENTER CODE HERE
+    idx = df["longitude"].between(-74.25, -73.50) & df["latitude"].between(40.5, 41.2)
+    df = df[idx].copy()
 
     # Save the cleaned data
     df.to_csv('clean_sample.csv',index=False)
